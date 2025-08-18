@@ -1,5 +1,4 @@
 #!/usr/bin/env zsh
-
 #⠀⠀⠀⠀⠀⠀⢀⣀⣀⣀⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣤⣀⣀⠀⠀⠀⠀⠀
 #⠀⠀⠀⠀⠀⠀⣾⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⠀⠀⠀⠀⢀⠀⠈⡇⠀⠀⠀⠀
 #⠀⠀⠀⠀⠀⠀⣿⠀⠁⠀⠘⠁⠀⠀⠀⠀⠀⣀⡀⠀⠀⠀⠈⠀⠀⡇⠀⠀⠀⠀
@@ -31,6 +30,20 @@ random_color() {
     fi
 }
 
+# Check if we're in an SSH session
+is_ssh_session() {
+    [[ -n "$SSH_CLIENT" || -n "$SSH_TTY" || -n "$SSH_CONNECTION" ]]
+}
+
+# Get user display (user@host for SSH, just user for local)
+get_user_display() {
+    if is_ssh_session; then
+        echo "%n%F{$RAINBOW_HEART_COLOR}@%f%F{$RAINBOW_HOST_COLOR}%m%f"
+    else
+        echo "%n"
+    fi
+}
+
 # git prompt
 git_prompt_info() {
     local ref
@@ -56,6 +69,7 @@ parse_git_dirty() {
 update_colors() {
     RAINBOW_USER_COLOR=$(random_color)
     RAINBOW_HEART_COLOR=$(random_color)
+    RAINBOW_HOST_COLOR=$(random_color)
 }
 
 # Preexec function to update colors before each command
@@ -68,8 +82,8 @@ precmd() {
     update_colors
 }
 
-# Set the prompt
-PROMPT='%F{$RAINBOW_USER_COLOR}%n%f %F{51}%~%f $(git_prompt_info) %F{$RAINBOW_HEART_COLOR}❤%f '
+# Set the prompt - now with SSH-aware user display
+PROMPT='%F{$RAINBOW_USER_COLOR}$(get_user_display)%f %F{51}%~%f $(git_prompt_info) %F{$RAINBOW_HEART_COLOR}❤%f '
 
 # Load colors
 autoload -U colors && colors
