@@ -15,19 +15,18 @@
 rainbow_colors=(196 202 208 214 220 226 190 154 118 82 46 47 48 49 50 51 45 39 33 27 21 57 93 129 165 201)
 
 # random color from the list
+_nyan_set_color() {
+    local size=${#rainbow_colors[@]} value=201
+    if (( size )); then
+        value=${rainbow_colors[1 + RANDOM % size]:-201}
+    fi
+    printf -v "$1" '%s' "$value"
+}
+
 random_color() {
-    local array_size=${#rainbow_colors[@]}
-    if [[ $array_size -eq 0 ]]; then
-        echo "201"
-        return
-    fi
-    local index=$(( $(od -An -N4 -t u4 /dev/urandom | tr -d ' ') % array_size ))
-    local color="${rainbow_colors[$index]}"
-    if [[ -z "$color" ]]; then
-        echo "201"
-    else
-        echo "$color"
-    fi
+    local color
+    _nyan_set_color color
+    echo "$color"
 }
 
 # Check if we're in an SSH session
@@ -67,9 +66,9 @@ parse_git_dirty() {
 
 # update color variables
 update_colors() {
-    RAINBOW_USER_COLOR=$(random_color)
-    RAINBOW_HEART_COLOR=$(random_color)
-    RAINBOW_HOST_COLOR=$(random_color)
+    _nyan_set_color RAINBOW_USER_COLOR
+    _nyan_set_color RAINBOW_HEART_COLOR
+    _nyan_set_color RAINBOW_HOST_COLOR
 }
 
 # Preexec function to update colors before each command

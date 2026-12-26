@@ -24,24 +24,23 @@ typeset -g _needs_newline=0
 typeset -g _message_color
 
 # get a random color from the list
+_nyan_set_color() {
+    local size=${#rainbow_colors[@]} value=201
+    if (( size )); then
+        value=${rainbow_colors[1 + RANDOM % size]:-201}
+    fi
+    printf -v "$1" '%s' "$value"
+}
+
 random_color() {
-    local array_size=${#rainbow_colors[@]}
-    if [[ $array_size -eq 0 ]]; then
-        echo "201"
-        return
-    fi
-    local index=$(( $(od -An -N4 -t u4 /dev/urandom | tr -d ' ') % array_size ))
-    local color="${rainbow_colors[$index]}"
-    if [[ -z "$color" ]]; then
-        echo "201"
-    else
-        echo "$color"
-    fi
+    local color
+    _nyan_set_color color
+    echo "$color"
 }
 
 # update prompt color
 update_prompt_color() {
-    _prompt_color=$(random_color)
+    _nyan_set_color _prompt_color
 }
 
 # print mommy's message right above the prompt
